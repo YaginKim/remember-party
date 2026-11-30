@@ -6,7 +6,9 @@
   'use strict';
 
   const DEFAULTS = {
-    who: ['SUMSARAM', 'JINNYZZANG', 'RWK'],
+    heroDate: '12.26',
+    heroSub: 'SAT 17:00 · S GALLERY 4F',
+    who:['SUMSARAM', 'JINNYZZANG', 'RWK'],
     wherePlace: 'S갤러리 4층, 401호 특별관',
     whereAddress: 'S갤러리',
     when: '2026-12-26T17:00',
@@ -507,7 +509,7 @@
   });
 
   $('#resetAll').addEventListener('click', async () => {
-    if (!confirm('누가·어디서·언제·무엇을·왜·어떻게 내용을 처음 상태로 되돌릴까요? 한마디와 사진은 그대로 남아요.')) return;
+    if (!confirm('첫 화면 날짜 글과 누가·어디서·언제·무엇을·왜·어떻게 내용을 처음 상태로 되돌릴까요? 한마디와 사진은 그대로 남아요.')) return;
     for (const k of Object.keys(DEFAULTS)) {
       if (JSON.stringify(C[k]) !== JSON.stringify(DEFAULTS[k])) await save(k, JSON.parse(JSON.stringify(DEFAULTS[k])), '처음 내용으로 되돌렸어요');
     }
