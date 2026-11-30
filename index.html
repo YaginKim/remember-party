@@ -19,6 +19,7 @@
   <!-- 고정 머리글: 제목이 첫 화면 가운데에서 여기로 옮겨 옵니다 -->
   <header class="bar" id="bar">
     <a class="brand" href="#top" id="brand" aria-label="이멤버 리멤버, 맨 위로"></a>
+    <a class="me-link" href="#top" id="meLink">LOGIN</a>
     <a class="to-index" href="#index" id="toIndex">
       <span>INDEX</span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
@@ -48,6 +49,27 @@
         </div>
 
         <h1 class="title" id="title"><span class="t-word">이멤버</span> <span class="t-word">리멤버</span></h1>
+
+        <!-- 입장: 이름 + 비밀번호. 처음이면 입장 요청 → 관리자 승인 -->
+        <div class="gate" id="gate">
+          <form class="gate-form" id="gateForm" novalidate>
+            <p class="gate-title" id="gateTitle">이름으로 입장하기</p>
+            <div class="gate-fields">
+              <label class="sr" for="gateName">이름</label>
+              <input id="gateName" maxlength="20" autocomplete="username" placeholder="이름" required>
+              <label class="sr" for="gatePin">비밀번호 (숫자 4자리 이상)</label>
+              <input id="gatePin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="비밀번호 숫자 4자리+" required>
+              <button class="btn btn-snow" type="submit" id="gateSubmit">입장</button>
+            </div>
+            <p class="gate-msg" id="gateMsg" role="status" aria-live="polite"></p>
+            <button class="gate-switch" type="button" id="gateSwitch">처음이에요 · 입장 요청하기</button>
+          </form>
+          <div class="gate-done" id="gateDone" hidden>
+            <p class="gate-title" id="gateHello"></p>
+            <p class="gate-msg" id="gateState"></p>
+            <button class="gate-switch" type="button" id="gateOut">로그아웃</button>
+          </div>
+        </div>
 
         <p class="hint" id="hint">
           <span>아래로 스크롤 하세요</span>
@@ -167,6 +189,48 @@
             </div>
           </li>
 
+          <!-- WHY: 갤러리 -->
+          <li class="acc-item" data-key="why">
+            <h3>
+              <button class="acc-trigger" aria-expanded="false" aria-controls="p-why" id="t-why">
+                <span class="acc-word">WHY</span>
+                <span class="acc-ko">왜</span>
+                <span class="acc-meta" id="m-why">GALLERY</span>
+                <span class="acc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span>
+              </button>
+            </h3>
+            <div class="acc-panel" id="p-why" role="region" aria-labelledby="t-why">
+              <div class="acc-inner">
+                <p class="lead" data-edit="whyTitle"></p>
+                <div class="tabs" role="tablist" aria-label="연도">
+                  <button class="tab" role="tab" id="tab-2025" data-year="2025" aria-selected="false" aria-controls="galPanel" tabindex="-1">2025</button>
+                  <button class="tab" role="tab" id="tab-2026" data-year="2026" aria-selected="true" aria-controls="galPanel">2026</button>
+                </div>
+                <div class="gal-panel" id="galPanel" role="tabpanel" aria-labelledby="tab-2026">
+                  <p class="gal-lock" id="galLock">사진과 영상은 입장한 사람만 볼 수 있어요. <a class="link" href="#top" id="galLogin">첫 화면에서 입장하기</a></p>
+                  <ul class="gal" id="gal"></ul>
+                </div>
+                <form class="up" id="upForm" hidden>
+                  <div class="up-row">
+                    <label for="upYear">올릴 연도</label>
+                    <select id="upYear">
+                      <option value="2025">2025</option>
+                      <option value="2026" selected>2026</option>
+                    </select>
+                  </div>
+                  <label class="up-pick" for="upFiles">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+                    <span id="upPickText">사진·영상 고르기</span>
+                  </label>
+                  <input id="upFiles" class="sr" type="file" accept="image/*,video/*" multiple>
+                  <button class="btn btn-solid" type="submit" id="upSubmit">올리기</button>
+                  <p class="up-msg" id="upMsg" role="status" aria-live="polite"></p>
+                </form>
+                <a class="back" href="#index"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>색인으로</a>
+              </div>
+            </div>
+          </li>
+
           <!-- HOW -->
           <li class="acc-item" data-key="how">
             <h3>
@@ -193,18 +257,18 @@
     <section class="notes" id="notes" aria-labelledby="notesTitle">
       <div class="wrap">
         <h2 class="notes-title" id="notesTitle">LEAVE A NOTE <span>한마디 남기기</span></h2>
-        <form class="note-form" id="noteForm" novalidate>
+        <p class="notes-lock" id="notesLock">한마디는 입장한 사람만 남길 수 있어요. <a class="link" href="#top">첫 화면에서 입장하기</a></p>
+        <form class="note-form" id="noteForm" novalidate hidden>
           <div class="field">
-            <label for="noteName">이름</label>
-            <input id="noteName" name="noteName" maxlength="20" autocomplete="nickname" required>
-            <p class="err" id="noteNameErr"></p>
+            <span class="field-label">이름</span>
+            <span class="note-me" id="noteMe"></span>
           </div>
           <div class="field field-wide">
             <label for="noteText">한마디</label>
             <textarea id="noteText" name="noteText" maxlength="300" rows="3" required placeholder="무엇을 들고 갈지, 하고 싶은 말"></textarea>
             <p class="err" id="noteTextErr"></p>
           </div>
-          <button class="btn btn-solid" type="submit">한마디 남기기</button>
+          <button class="btn btn-solid" type="submit" id="noteSubmit">한마디 남기기</button>
         </form>
         <ul class="note-list" id="noteList"></ul>
         <a class="back" href="#index"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>색인으로</a>
@@ -215,33 +279,45 @@
   <footer class="foot">
     <div class="wrap foot-row">
       <span>이멤버 리멤버 · REMEMBER PARTY 2026</span>
-      <button class="foot-admin" id="adminOpen" type="button">관리자</button>
+      <span class="foot-mode" id="footMode"></span>
     </div>
   </footer>
 
-  <!-- 관리자 로그인 -->
-  <dialog class="dlg" id="loginDlg" aria-labelledby="loginTitle">
-    <form method="dialog" id="loginForm" class="dlg-form">
-      <h2 id="loginTitle">ADMIN</h2>
-      <label for="pw">관리자 비밀번호</label>
-      <input id="pw" type="password" inputmode="numeric" autocomplete="current-password" required>
-      <p class="err" id="pwErr"></p>
+  <!-- 관리자: 입장 요청 승인 -->
+  <dialog class="dlg dlg-wide" id="membersDlg" aria-labelledby="membersTitle">
+    <div class="dlg-form">
+      <h2 id="membersTitle">MEMBERS</h2>
+      <p class="dlg-sub">입장 요청을 승인하면 그 사람은 사진을 보고, 올리고, 내려받고, 한마디를 남길 수 있어요.</p>
+      <ul class="members" id="membersList"></ul>
       <div class="dlg-actions">
-        <button class="btn" type="button" id="loginCancel">닫기</button>
-        <button class="btn btn-solid" type="submit" id="loginSubmit">로그인</button>
+        <button class="btn btn-solid" type="button" id="membersClose">닫기</button>
       </div>
-    </form>
+    </div>
+  </dialog>
+
+  <!-- 사진·영상 크게 보기 -->
+  <dialog class="lb" id="lb" aria-label="사진 크게 보기">
+    <div class="lb-media" id="lbMedia"></div>
+    <div class="lb-bar">
+      <span class="lb-info" id="lbInfo"></span>
+      <a class="btn" id="lbDown" download>내려받기</a>
+      <button class="btn" type="button" id="lbDel">삭제</button>
+      <button class="btn btn-solid" type="button" id="lbClose">닫기</button>
+    </div>
   </dialog>
 
   <!-- 관리자 모드 표시줄 -->
   <div class="adminbar" id="adminbar" hidden>
     <span>관리자 모드 · 점선 글자를 눌러 고치면 바로 저장돼요</span>
+    <button class="btn" type="button" id="membersOpen">입장 요청 <b id="pendingCount">0</b></button>
     <button class="btn" type="button" id="resetAll">처음 내용으로</button>
     <button class="btn btn-solid" type="button" id="logout">로그아웃</button>
   </div>
 
   <p class="toast" id="toast" role="status" aria-live="polite"></p>
 
+  <script src="js/config.js"></script>
+  <script src="js/backend.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
