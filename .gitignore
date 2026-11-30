@@ -1,0 +1,7 @@
+# 사이트에 필요 없는 작업용 파일은 올리지 않습니다
+.claude/
+skills-lock.json
+PRODUCT.md
+.impeccable/
+.taste-skill/
+*.log

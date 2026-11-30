@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>이멤버 리멤버 — REMEMBER PARTY, DOUBLE FOR YOU</title>
+  <meta name="description" content="2026년 12월 26일 토요일 17시, S갤러리 4층 401호 특별관. 이멤버 리멤버 크리스마스 포틀럭 파티.">
+  <meta name="theme-color" content="#0b0b0b">
+  <meta property="og:title" content="이멤버 리멤버">
+  <meta property="og:description" content="REMEMBER PARTY, DOUBLE FOR YOU — 12.26 SAT 17:00">
+  <meta property="og:image" content="images/hero.jpg">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip" href="#index">색인으로 바로 가기</a>
+
+  <!-- 고정 머리글: 제목이 첫 화면 가운데에서 여기로 옮겨 옵니다 -->
+  <header class="bar" id="bar">
+    <a class="brand" href="#top" id="brand" aria-label="이멤버 리멤버, 맨 위로"></a>
+    <a class="to-index" href="#index" id="toIndex">
+      <span>INDEX</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    </a>
+  </header>
+
+  <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+
+  <main>
+    <!-- 1. 첫 화면 (색인이자 첫 페이지) -->
+    <section class="stage" id="top" aria-label="이멤버 리멤버 첫 화면">
+      <div class="stage-sticky">
+        <div class="photo" id="photo">
+          <img src="images/hero.jpg" alt="안경 쓴 남자가 정장 차림으로 앉아 있는 흑백 사진. '이미 샀다. 환불도 안 돼' — 김아근, 빈 손으로 오라고 하면 항상 하는 말 (2022)" width="1920" height="1080">
+        </div>
+        <span class="ring" aria-hidden="true"></span>
+        <span class="dot" aria-hidden="true"></span>
+
+        <div class="plane" id="plane" aria-hidden="true"></div>
+        <div class="lens" id="lens" aria-hidden="true">
+          <div class="lens-img" id="lensImg"></div>
+          <span class="lens-ring"><span class="lens-knob"></span></span>
+        </div>
+        <div class="plane-text" id="planeText" aria-hidden="true">
+          <span class="pt-big">12.26</span>
+          <span class="pt-small">SAT 17:00 · S GALLERY 4F</span>
+        </div>
+
+        <h1 class="title" id="title"><span class="t-word">이멤버</span> <span class="t-word">리멤버</span></h1>
+
+        <p class="hint" id="hint">
+          <span>아래로 스크롤 하세요</span>
+          <span class="hint-line" aria-hidden="true"></span>
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. 색인 -->
+    <section class="index" id="index" aria-labelledby="indexTitle">
+      <div class="wrap">
+        <h2 class="index-title" id="indexTitle">
+          <span>REMEMBER PARTY,</span>
+          <span>DOUBLE FOR YOU</span>
+        </h2>
+
+        <ol class="acc" id="acc">
+          <!-- WHO -->
+          <li class="acc-item" data-key="who">
+            <h3>
+              <button class="acc-trigger" aria-expanded="false" aria-controls="p-who" id="t-who">
+                <span class="acc-word">WHO</span>
+                <span class="acc-ko">누가</span>
+                <span class="acc-meta" id="m-who"></span>
+                <span class="acc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span>
+              </button>
+            </h3>
+            <div class="acc-panel" id="p-who" role="region" aria-labelledby="t-who">
+              <div class="acc-inner">
+                <ul class="who" id="whoList"></ul>
+                <form class="admin-only admin-row" id="whoForm">
+                  <label for="whoAdd">이름 추가</label>
+                  <input id="whoAdd" name="whoAdd" autocomplete="off" placeholder="새 이름">
+                  <button class="btn" type="submit">추가</button>
+                </form>
+                <a class="back" href="#index"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>색인으로</a>
+              </div>
+            </div>
+          </li>
+
+          <!-- WHERE -->
+          <li class="acc-item" data-key="where">
+            <h3>
+              <button class="acc-trigger" aria-expanded="false" aria-controls="p-where" id="t-where">
+                <span class="acc-word">WHERE</span>
+                <span class="acc-ko">어디서</span>
+                <span class="acc-meta" id="m-where"></span>
+                <span class="acc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span>
+              </button>
+            </h3>
+            <div class="acc-panel" id="p-where" role="region" aria-labelledby="t-where">
+              <div class="acc-inner">
+                <p class="lead" data-edit="wherePlace"></p>
+                <div class="map">
+                  <iframe id="mapFrame" title="파티 장소 구글 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                </div>
+                <a class="link" id="mapLink" target="_blank" rel="noopener">구글 지도에서 길찾기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+                <form class="admin-only admin-row" id="whereForm">
+                  <label for="whereAddress">지도 기준 주소</label>
+                  <input id="whereAddress" name="whereAddress" autocomplete="off" placeholder="예: 서울 종로구 ○○로 00">
+                  <button class="btn" type="submit">지도에 적용</button>
+                </form>
+                <a class="back" href="#index"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>색인으로</a>
+              </div>
+            </div>
+          </li>
+
+          <!-- WHEN -->
+          <li class="acc-item" data-key="when">
+            <h3>
+              <button class="acc-trigger" aria-expanded="false" aria-controls="p-when" id="t-when">
+                <span class="acc-word">WHEN</span>
+                <span class="acc-ko">언제</span>
+                <span class="acc-meta acc-dday" id="m-when"></span>
+                <span class="acc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span>
+              </button>
+            </h3>
+            <div class="acc-panel" id="p-when" role="region" aria-labelledby="t-when">
+              <div class="acc-inner">
+                <p class="lead" id="whenText"></p>
+                <p class="count" id="count" aria-live="off"></p>
+                <form class="admin-only admin-row" id="whenForm">
+                  <label for="whenInput">목표 날짜와 시간</label>
+                  <input id="whenInput" name="whenInput" type="datetime-local" required>
+                  <button class="btn" type="submit">날짜 적용</button>
+                </form>
+                <a class="back" href="#index"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>색인으로</a>
+              </div>
+            </div>
+          </li>
+
+          <!-- WHAT -->
+          <li class="acc-item" data-key="what">
+            <h3>
+              <button class="acc-trigger" aria-expanded="false" aria-controls="p-what" id="t-what">
+                <span class="acc-word">WHAT</span>
+                <span class="acc-ko">무엇을</span>
+                <span class="acc-meta" id="m-what">TIMETABLE</span>
+                <span class="acc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span>
+              </button>
+            </h3>
+            <div class="acc-panel" id="p-what" role="region" aria-labelledby="t-what">
+              <div class="acc-inner">
+                <p class="lead" data-edit="whatTitle"></p>
+                <a class="sheet" id="sheetLink" target="_blank" rel="noopener">
+                  <span class="sheet-tag">TIMETABLE<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+                  <span class="sheet-text">클릭하면 자세한 일정을 볼 수 있습니다</span>
+                </a>
+                <p class="note-empty" id="sheetEmpty">일정표 링크가 아직 없어요. 관리자가 구글 시트 주소를 넣으면 열립니다.</p>
+                <form class="admin-only admin-row" id="whatForm">
+                  <label for="whatUrl">구글 시트 주소</label>
+                  <input id="whatUrl" name="whatUrl" type="url" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/...">
+                  <button class="btn" type="submit">링크 적용</button>
+                </form>
+                <a class="back" href="#index"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>색인으로</a>
+              </div>
+            </div>
+          </li>
+
+          <!-- HOW -->
+          <li class="acc-item" data-key="how">
+            <h3>
+              <button class="acc-trigger" aria-expanded="false" aria-controls="p-how" id="t-how">
+                <span class="acc-word">HOW</span>
+                <span class="acc-ko">어떻게</span>
+                <span class="acc-meta" id="m-how">POTLUCK</span>
+                <span class="acc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span>
+              </button>
+            </h3>
+            <div class="acc-panel" id="p-how" role="region" aria-labelledby="t-how">
+              <div class="acc-inner">
+                <p class="lead" data-edit="howTitle"></p>
+                <p class="body" data-edit="howDesc"></p>
+                <a class="back" href="#index"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>색인으로</a>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 3. 한마디 (댓글) -->
+    <section class="notes" id="notes" aria-labelledby="notesTitle">
+      <div class="wrap">
+        <h2 class="notes-title" id="notesTitle">LEAVE A NOTE <span>한마디 남기기</span></h2>
+        <form class="note-form" id="noteForm" novalidate>
+          <div class="field">
+            <label for="noteName">이름</label>
+            <input id="noteName" name="noteName" maxlength="20" autocomplete="nickname" required>
+            <p class="err" id="noteNameErr"></p>
+          </div>
+          <div class="field field-wide">
+            <label for="noteText">한마디</label>
+            <textarea id="noteText" name="noteText" maxlength="300" rows="3" required placeholder="무엇을 들고 갈지, 하고 싶은 말"></textarea>
+            <p class="err" id="noteTextErr"></p>
+          </div>
+          <button class="btn btn-solid" type="submit">한마디 남기기</button>
+        </form>
+        <ul class="note-list" id="noteList"></ul>
+        <a class="back" href="#index"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>색인으로</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <span>이멤버 리멤버 · REMEMBER PARTY 2026</span>
+      <button class="foot-admin" id="adminOpen" type="button">관리자</button>
+    </div>
+  </footer>
+
+  <!-- 관리자 로그인 -->
+  <dialog class="dlg" id="loginDlg" aria-labelledby="loginTitle">
+    <form method="dialog" id="loginForm" class="dlg-form">
+      <h2 id="loginTitle">ADMIN</h2>
+      <label for="pw">관리자 비밀번호</label>
+      <input id="pw" type="password" inputmode="numeric" autocomplete="current-password" required>
+      <p class="err" id="pwErr"></p>
+      <div class="dlg-actions">
+        <button class="btn" type="button" id="loginCancel">닫기</button>
+        <button class="btn btn-solid" type="submit" id="loginSubmit">로그인</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 관리자 모드 표시줄 -->
+  <div class="adminbar" id="adminbar" hidden>
+    <span>관리자 모드 · 점선 글자를 눌러 고치면 바로 저장돼요</span>
+    <button class="btn" type="button" id="resetAll">처음 내용으로</button>
+    <button class="btn btn-solid" type="button" id="logout">로그아웃</button>
+  </div>
+
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
