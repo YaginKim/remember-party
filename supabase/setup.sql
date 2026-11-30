@@ -129,7 +129,16 @@ create policy "media member insert" on public.media
 drop policy if exists "media delete" on public.media;
 create policy "media delete" on public.media for delete using (user_id = auth.uid() or public.is_admin());
 
--- 5. 파일 보관함 (비공개: 승인된 사람과 관리자만 보고 내려받음) --------
+-- 5. 사이트가 표에 접근할 수 있게 허용 (실제로 누가 무엇을 하는지는 위의 규칙이 정함)
+grant usage on schema public to anon, authenticated;
+grant execute on function public.is_approved(), public.is_admin() to anon, authenticated;
+grant select on public.content, public.notes to anon, authenticated;
+grant insert, update on public.content to authenticated;
+grant insert, update, delete on public.notes to authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, delete on public.media to authenticated;
+
+-- 6. 파일 보관함 (비공개: 승인된 사람과 관리자만 보고 내려받음) --------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('gallery', 'gallery', false, 52428800, array['image/*', 'video/*'])
 on conflict (id) do nothing;
