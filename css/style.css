@@ -459,17 +459,20 @@ body::after {
   transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out), visibility 0s 600ms;
 }
 .is-ready .gate { opacity: 1; visibility: visible; transform: none; transition-delay: 120ms, 120ms, 0s; }
+/* 적는 동안(아이패드·휴대폰): 화면 키보드 위로 */
+.is-ready .gate.is-typing { top: calc(var(--bar-h) + 8px + var(--vv-top, 0px)); bottom: auto; transition: none; background: rgba(11, 11, 11, .94); }
 .gate-title { margin: 0 0 10px; font-size: 17px; }
 .gate-fields { display: grid; grid-template-columns: 1fr 1.25fr auto; gap: 10px; align-items: end; }
 .gate input {
-  width: 100%; min-height: 44px; padding: 0 2px; background: transparent; color: var(--snow);
-  border: 0; border-bottom: 1px solid rgba(243, 242, 238, .45); border-radius: 0; font-size: 16px;
+  width: 100%; min-height: 44px; padding: 0 12px; background: rgba(243, 242, 238, .12); color: var(--snow);
+  border: 1px solid rgba(243, 242, 238, .5); border-radius: 0; font-size: 16px; -webkit-appearance: none; appearance: none;
   transition: border-color 200ms ease;
 }
-.gate input::placeholder { color: #a9a8a3; }
-.gate input:focus { outline: none; border-bottom-color: var(--snow); }
-.gate input:focus-visible { box-shadow: 0 1px 0 0 var(--snow); }
-.gate input[aria-invalid="true"] { border-bottom-color: #ff9a9a; }
+.gate input::placeholder { color: #cfcec9; opacity: 1; }
+.gate input:focus { outline: none; border-color: var(--snow); box-shadow: 0 0 0 1px var(--snow); }
+.gate input[aria-invalid="true"] { border-color: #ff9a9a; }
+/* 저장된 비밀번호를 자동으로 채워도 글씨가 보이게 */
+.gate input:-webkit-autofill { -webkit-text-fill-color: var(--snow); caret-color: var(--snow); -webkit-box-shadow: 0 0 0 100px #2a2a29 inset; }
 .gate ::selection { background: var(--snow); color: var(--night); }
 .btn-snow { background: var(--snow); color: var(--night); border-color: var(--snow); }
 @media (hover: hover) and (pointer: fine) { .btn-snow:hover { background: var(--red); border-color: var(--red); color: var(--snow); } }

@@ -330,8 +330,10 @@
 
     const fade = clamp01(1 - p * 8);
     hint.style.opacity = String(fade);
-    gate.style.opacity = String(clamp01(1 - p * 5));
-    gate.style.visibility = p > 0.2 ? 'hidden' : '';
+    // 이름·비밀번호를 적는 동안에는 키보드 때문에 화면이 밀려도 숨기지 않음
+    const typing = gate.classList.contains('is-typing');
+    gate.style.opacity = typing ? '1' : String(clamp01(1 - p * 5));
+    gate.style.visibility = !typing && p > 0.2 ? 'hidden' : '';
   }
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
@@ -383,6 +385,30 @@
      ========================================================= */
   const gateForm = $('#gateForm');
   const gateMsg = $('#gateMsg');
+
+  // 아이패드·휴대폰: 화면 키보드가 상자를 가리지 않게, 적는 동안 상자를 위쪽으로 올림
+  const vv = window.visualViewport;
+  const typingInGate = () => gate.contains(document.activeElement) && document.activeElement.matches('input');
+  const followView = () => gate.style.setProperty('--vv-top', `${vv ? Math.max(0, vv.offsetTop) : 0}px`);
+  let typingT;
+  gateForm.addEventListener('focusin', (e) => {
+    if (!e.target.matches('input') || !matchMedia('(pointer: coarse)').matches) return;
+    clearTimeout(typingT);
+    gate.classList.add('is-typing');
+    followView();
+    drawScroll();
+  });
+  gateForm.addEventListener('focusout', () => {
+    // 버튼을 누르는 순간 상자가 움직이면 빗나가므로 잠깐 기다렸다가 내림
+    clearTimeout(typingT);
+    typingT = setTimeout(() => {
+      if (typingInGate()) return;
+      gate.classList.remove('is-typing');
+      drawScroll();
+    }, 350);
+  });
+  if (vv) ['resize', 'scroll'].forEach((t) => vv.addEventListener(t, () => { if (gate.classList.contains('is-typing')) followView(); }));
+
   let gateMode = 'in'; // in: 입장, up: 입장 요청
 
   function setGateMode(mode) {
