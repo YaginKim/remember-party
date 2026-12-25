@@ -13,13 +13,20 @@
   const video = $('#video');
   const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-  const cuts = [];        // 완성된 컷(canvas)
+  // 한 컷 = { canvas: 사진, clip: 카운트다운 움직임, img·x·y: 갤러리 사진과 그 위치 }
+  const cuts = [];        // 완성된 컷
   let pending = null;     // 확인 중인 컷
+  let queue = [];         // 갤러리에서 고른 뒤 차례를 기다리는 사진
+  let recorder = null;    // 카운트다운 동안 움직임을 담는 중
   let stream = null;
   let camRun = 0;         // 카메라를 연달아 바꿀 때 늦게 도착한 응답을 버리기 위한 번호
   let countTimer = 0;
   let resultFile = null;
   let resultUrl = '';
+  let motionFile = null;  // 영상 네컷 파일
+  let motionUrl = '';
+  let motionJob = Promise.resolve(null);
+  let resultRun = 0;      // 새로 찍기 시작하면 만들던 영상을 멈추기 위한 번호
   let backendP = null;
 
   const setState = (s) => { document.body.dataset.state = s; };
@@ -84,14 +91,11 @@
 
   // 화면에 보이던 4:3 범위 그대로 잘라 냄. 글씨가 뒤집히지 않게 저장본은 거울 반전하지 않음
   function grab() {
-    const vw = video.videoWidth, vh = video.videoHeight;
-    const k = Math.min(vw / CUT.w, vh / CUT.h);
-    const sw = CUT.w * k, sh = CUT.h * k;
     const c = document.createElement('canvas');
     c.width = CUT.w; c.height = CUT.h;
     const g = c.getContext('2d');
     g.imageSmoothingQuality = 'high';
-    g.drawImage(video, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, CUT.w, CUT.h);
+    window.RP_MOTION.drawCover(g, video, video.videoWidth, video.videoHeight, CUT.w, CUT.h);
     return c;
   }
 
@@ -100,7 +104,7 @@
     $('#cuts').replaceChildren(...Array.from({ length: TOTAL }, (_, i) => {
       const li = document.createElement('li');
       const c = cuts[i] || (i === cuts.length ? pending : null);
-      if (c) { const img = new Image(); img.src = c.toDataURL('image/jpeg', .6); img.alt = `${i + 1}번째 컷`; li.append(img); }
+      if (c) { const img = new Image(); img.src = c.canvas.toDataURL('image/jpeg', .6); img.alt = `${i + 1}번째 컷`; li.append(img); }
       else li.textContent = i + 1;
       if (i === cuts.length) li.className = 'is-now';
       return li;
@@ -111,9 +115,10 @@
     if (state() !== 'shoot' || !stream) return;
     const end = performance.now() + Number(picked('timer')) * 1000;
     setState('count');
+    recorder = window.RP_MOTION.record(video);
     const step = () => {
       const left = end - performance.now();
-      if (left <= 0) { cancelCount(); capture(); return; }
+      if (left <= 0) { const clip = recorder.stop(); recorder = null; cancelCount(); capture(clip); return; }
       const n = String(Math.ceil(left / 1000));
       if ($('#count').textContent !== n) $('#count').textContent = n;
       countTimer = setTimeout(step, Math.min(left, 50));
@@ -122,43 +127,131 @@
   }
   function cancelCount() {
     clearTimeout(countTimer);
+    if (recorder) { recorder.stop(); recorder = null; }
     $('#count').textContent = '';
     if (state() === 'count') setState('shoot');
   }
 
-  function capture() {
+  function capture(clip) {
     if (!stream || !video.videoWidth) { camError(); return; }
-    pending = grab();
+    const canvas = grab();
     $('#flash').classList.remove('is-on'); void $('#flash').offsetWidth; $('#flash').classList.add('is-on');
-    $('#shot').src = pending.toDataURL('image/jpeg', .92);
+    review({ canvas, clip });
+  }
+  function showShot() { $('#shot').getContext('2d').drawImage(pending.canvas, 0, 0); }
+  function review(cut) {
+    pending = cut;
+    showShot();
     $('#shot').hidden = false;
     $('#next').textContent = cuts.length === TOTAL - 1 ? '완성하기' : '다음 컷';
+    $('#retake').textContent = cut.img ? '빼기' : '다시 찍기';
+    $('#dragTip').hidden = !cut.img;
+    $('#stage').classList.toggle('is-drag', !!cut.img);
     setState('review');
     renderCuts();
   }
   function backToLive() {
     pending = null;
     $('#shot').hidden = true;
+    $('#dragTip').hidden = true;
+    $('#stage').classList.remove('is-drag');
     setState('shoot');
     renderCuts();
-    video.play().catch(() => {});
+    if (!stream || stream.getVideoTracks()[0].readyState === 'ended') startCamera();
+    else video.play().catch(() => {});
   }
+
+  /* ---------- 갤러리 사진 넣기 ---------- */
+  async function loadPhoto(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      // 원본이 아주 커도 가볍게 끌 수 있도록 필요한 만큼만 줄여 둠
+      const k = Math.min(1, 2 * Math.max(CUT.w / img.naturalWidth, CUT.h / img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return c;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  function placePhoto(cut) {
+    const g = cut.canvas.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    g.fillStyle = '#fff'; g.fillRect(0, 0, CUT.w, CUT.h); // 투명한 그림도 검게 나오지 않게
+    window.RP_MOTION.drawCover(g, cut.img, cut.img.width, cut.img.height, CUT.w, CUT.h, cut.x, cut.y);
+  }
+  async function nextFromQueue() {
+    while (queue.length) {
+      const file = queue.shift();
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = CUT.w; canvas.height = CUT.h;
+        const cut = { canvas, clip: null, img: await loadPhoto(file), x: .5, y: .4 };
+        placePhoto(cut);
+        review(cut);
+        return true;
+      } catch { toast('이 사진은 열 수 없어요. 다른 사진을 골라 주세요.'); }
+    }
+    return false;
+  }
+  $('#album').addEventListener('click', () => $('#albumFiles').click());
+  $('#albumFiles').addEventListener('change', (e) => {
+    const files = [...e.target.files];
+    e.target.value = '';
+    if (state() !== 'shoot' || !files.length) return;
+    const room = TOTAL - cuts.length;
+    if (files.length > room) toast(`남은 칸이 ${room}개라 앞의 ${room}장만 넣을게요`);
+    queue = files.slice(0, room);
+    nextFromQueue();
+  });
+
+  // 칸보다 넘치는 방향으로 끌어서 위치를 맞춤
+  let drag = null;
+  $('#stage').addEventListener('pointerdown', (e) => {
+    if (state() !== 'review' || !pending || !pending.img) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    $('#stage').setPointerCapture(e.pointerId);
+  });
+  $('#stage').addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id || !pending || !pending.img) return;
+    const { img } = pending, box = $('#stage').getBoundingClientRect();
+    const k = Math.max(box.width / img.width, box.height / img.height);
+    const overX = img.width * k - box.width, overY = img.height * k - box.height;
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    if (overX > 1) pending.x = clamp(pending.x - (e.clientX - drag.x) / overX);
+    if (overY > 1) pending.y = clamp(pending.y - (e.clientY - drag.y) / overY);
+    drag.x = e.clientX; drag.y = e.clientY;
+    placePhoto(pending); showShot();
+  });
+  const endDrag = () => { if (drag) { drag = null; if (pending) renderCuts(); } };
+  $('#stage').addEventListener('pointerup', endDrag);
+  $('#stage').addEventListener('pointercancel', endDrag);
 
   async function acceptCut() {
     if (!pending) return;
-    if (cuts.length < TOTAL - 1) { cuts.push(pending); backToLive(); return; }
     const btn = $('#next');
     btn.disabled = true;
-    try {
-      const blob = await compose([...cuts, pending]);
-      showResult(blob);
+    if (cuts.length < TOTAL - 1) {
       cuts.push(pending);
+      if (!(await nextFromQueue())) backToLive();
+      btn.disabled = false;
+      return;
+    }
+    try {
+      const all = [...cuts, pending];
+      const { sheet, blob } = await compose(all.map((c) => c.canvas));
+      showResult(blob);
+      startMotion(sheet, all);
+      cuts.length = 0;
       pending = null;
     } catch { toast('사진을 합치지 못했어요. 다시 눌러 주세요.'); }
     btn.disabled = false;
   }
 
   /* ---------- 네 컷 합성 ---------- */
+  const cutRect = (i) => ({ x: SHEET.pad, y: SHEET.pad + i * (CUT.h + SHEET.gap), w: CUT.w, h: CUT.h });
   async function compose(list) {
     const { w, pad, gap, foot } = SHEET;
     const photosEnd = pad + CUT.h * TOTAL + gap * (TOTAL - 1);
@@ -181,7 +274,7 @@
     }
     g.globalAlpha = 1;
 
-    list.forEach((cut, i) => g.drawImage(cut, pad, pad + i * (CUT.h + gap)));
+    list.forEach((cut, i) => g.drawImage(cut, cutRect(i).x, cutRect(i).y));
 
     const font = (px) => `${px}px "KR Local", sans-serif`;
     await document.fonts.load(font(100), CAPTION).catch(() => {});
@@ -194,7 +287,8 @@
     g.fillStyle = '#f3f2ee';
     g.fillText(CAPTION, w / 2, photosEnd + foot / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
 
-    return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('blob'))), 'image/jpeg', .92));
+    const blob = await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('blob'))), 'image/jpeg', .92));
+    return { sheet: c, blob };
   }
 
   function showResult(blob) {
@@ -205,8 +299,6 @@
     if (resultUrl) URL.revokeObjectURL(resultUrl);
     resultUrl = URL.createObjectURL(blob);
     $('#strip').src = resultUrl;
-    $('#down').href = resultUrl;
-    $('#down').download = name;
     $('#qrBox').hidden = true;
     $('#qrMake').hidden = false;
     $('#booth').hidden = true;
@@ -215,26 +307,126 @@
     scrollTo(0, 0);
   }
 
+  /* ---------- 영상 네컷 ---------- */
+  function startMotion(sheet, all) {
+    const run = ++resultRun;
+    const alive = () => run === resultRun;
+    const canvas = $('#motionLive'), player = $('#motion');
+    const has = all.some((c) => c.clip && c.clip.frames.length); // 네 장 모두 갤러리 사진이면 영상은 없음
+    motionFile = null;
+    document.querySelector('[name="pick"][value="photo"]').checked = true;
+    $('#motionFig').hidden = !has;
+    $('#pick').hidden = !has;
+    canvas.hidden = false;
+    player.hidden = true;
+    $('#viewMotion').disabled = true;
+    $('#viewMotion').textContent = '영상 만드는 중…';
+    syncPick();
+    if (!has) { motionJob = Promise.resolve(null); return; }
+    motionJob = window.RP_MOTION.make({ canvas, sheet, clips: all.map((c) => c.clip), rects: all.map((_, i) => cutRect(i)), alive })
+      .catch(() => null)
+      .then((blob) => {
+        if (!alive()) return null;
+        $('#viewMotion').disabled = false;
+        $('#viewMotion').textContent = '영상 크게 보기';
+        if (blob) {
+          const ext = blob.type === 'video/mp4' ? 'mp4' : 'webm';
+          motionFile = new File([blob], resultFile.name.replace(/jpg$/, ext), { type: blob.type });
+          motionUrl = URL.createObjectURL(blob);
+          player.src = motionUrl;
+          player.onplaying = () => { if (alive()) { canvas.hidden = true; player.hidden = false; } };
+          player.play().catch(() => {});
+        } else {
+          $('#pick').hidden = true;
+          document.querySelector('[name="pick"][value="photo"]').checked = true;
+          toast('이 기기에서는 영상을 파일로 저장할 수 없어서 화면으로만 보여 드려요.');
+        }
+        syncPick();
+        return blob;
+      });
+  }
+  function clearMotion() {
+    resultRun++;
+    const player = $('#motion');
+    player.onplaying = null;
+    player.removeAttribute('src'); player.load();
+    if (motionUrl) URL.revokeObjectURL(motionUrl);
+    motionUrl = ''; motionFile = null;
+  }
+
+  // 다운로드·카카오톡 버튼이 사진과 영상 중 고른 쪽을 내보내게 함
+  const wantsMotion = () => picked('pick') === 'motion';
+  const chosenFile = () => (wantsMotion() ? motionFile : resultFile);
+  function syncPick() {
+    const f = chosenFile(), down = $('#down');
+    if (f) { down.href = wantsMotion() ? motionUrl : resultUrl; down.download = f.name; } else down.removeAttribute('href');
+    down.classList.toggle('is-off', !f);
+    $('#kakao').disabled = !f;
+  }
+  $('#pick').addEventListener('change', syncPick);
+
+  /* ---------- 하나만 크게 보기 ----------
+     네컷은 세로로 길어서 가로 화면에서는 키워도 거의 그대로임.
+     그래서 가로 화면에서는 같은 네 컷을 2×2로 놓아 훨씬 크게 보여 줌. */
+  let viewLoop = 0;
+  function viewSource(kind) {
+    if (kind === 'photo') return $('#strip');
+    return $('#motion').hidden ? $('#motionLive') : $('#motion');
+  }
+  function paintView(kind) {
+    const src = viewSource(kind), c = $('#viewCanvas'), g = c.getContext('2d');
+    const { w, pad, gap, foot } = SHEET;
+    const sheetH = cutRect(TOTAL - 1).y + CUT.h + foot;
+    const k = (src.videoWidth || src.naturalWidth || src.width) / w; // 원본 픽셀 / 네컷 좌표
+    if (!k) return;
+    const wide = innerWidth > innerHeight;
+    const band = 160, W = wide ? pad * 2 + CUT.w * 2 + gap : w;
+    const H = wide ? pad + CUT.h * 2 + gap * 2 + band + pad / 2 : sheetH;
+    const out = Math.min(1, 1600 / Math.max(W, H));
+    const cw = Math.round(W * out), ch = Math.round(H * out);
+    if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
+    const put = (x, y, sw, sh, dx, dy) => g.drawImage(src, x * k, y * k, sw * k, sh * k, dx * out, dy * out, sw * out, sh * out);
+    g.fillStyle = '#0b0b0b'; g.fillRect(0, 0, cw, ch);
+    if (!wide) { put(0, 0, w, sheetH, 0, 0); return; }
+    for (let i = 0; i < TOTAL; i++) { const r = cutRect(i); put(r.x, r.y, r.w, r.h, pad + (i % 2) * (CUT.w + gap), pad + Math.floor(i / 2) * (CUT.h + gap)); }
+    put(0, sheetH - foot / 2 - band / 2, w, band, (W - w) / 2, pad + CUT.h * 2 + gap * 2);
+  }
+  function openView(kind) {
+    $('#viewCanvas').setAttribute('aria-label', kind === 'photo' ? '사진 네컷 크게 보기' : '영상 네컷 크게 보기');
+    if (kind === 'motion') $('#motion').play().catch(() => {});
+    $('#viewDlg').showModal();
+    const loop = () => { paintView(kind); viewLoop = requestAnimationFrame(loop); };
+    loop();
+  }
+  $('#viewPhoto').addEventListener('click', () => openView('photo'));
+  $('#viewMotion').addEventListener('click', () => openView('motion'));
+  $('#viewClose').addEventListener('click', () => $('#viewDlg').close());
+  $('#viewDlg').addEventListener('close', () => cancelAnimationFrame(viewLoop));
+
   function reset() {
     cuts.length = 0;
+    queue = [];
+    clearMotion();
     resultFile = null;
     $('#result').hidden = true;
     $('#booth').hidden = false;
     backToLive();
-    if (!stream || stream.getVideoTracks()[0].readyState === 'ended') startCamera();
   }
 
   /* ---------- 저장 · 공유 ---------- */
   $('#down').addEventListener('click', () => {
-    toast(isIOS ? "'다운로드' 폴더에 저장돼요. 사진 앱에 넣으려면 공유 창에서 '이미지 저장'을 누르세요." : '사진을 저장했어요');
+    if (!chosenFile()) return;
+    const save = wantsMotion() ? '비디오 저장' : '이미지 저장';
+    toast(isIOS ? `'다운로드' 폴더에 저장돼요. 사진 앱에 넣으려면 공유 창에서 '${save}'을 누르세요.` : `${wantsMotion() ? '영상' : '사진'}을 저장했어요`);
   });
 
   $('#kakao').addEventListener('click', async () => {
-    if (!(navigator.canShare && navigator.canShare({ files: [resultFile] }))) {
+    const file = chosenFile();
+    if (!(navigator.canShare && navigator.canShare({ files: [file] }))) {
       toast('이 브라우저는 바로 공유할 수 없어요. 다운로드한 뒤 카카오톡에서 보내 주세요.');
       return;
     }
-    try { await navigator.share({ files: [resultFile] }); }
+    try { await navigator.share({ files: [file] }); }
     catch (e) { if (e.name !== 'AbortError') toast('공유 창을 열지 못했어요. 다시 눌러 주세요.'); }
   });
 
@@ -266,6 +458,16 @@
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) g.fillRect((x + quiet) * k, (y + quiet) * k, k, k);
   }
 
+  // QR 하나로 둘 다 받게, 사진 파일 뒤에 영상을 이어 붙임 (갤러리에서는 보통 사진으로 보임).
+  // 끝 8바이트 = 'RPMV' + 사진 크기. 손님 화면(photo-view.js)이 이걸 보고 둘로 나눔
+  function bundle(photo, motion) {
+    if (!motion) return photo;
+    const tail = new DataView(new ArrayBuffer(8));
+    [...'RPMV'].forEach((ch, i) => tail.setUint8(i, ch.charCodeAt(0)));
+    tail.setUint32(4, photo.size);
+    return new File([photo, motion, tail.buffer], photo.name, { type: photo.type });
+  }
+
   const shared = new WeakMap(); // 같은 사진을 두 번 올리지 않도록 링크를 기억
   async function makeQr() {
     const btn = $('#qrMake');
@@ -277,7 +479,12 @@
       const me = await b.refresh();
       if (!me) { $('#loginErr').textContent = ''; $('#loginDlg').showModal(); return; }
       if (me.status !== 'approved') { toast('아직 입장 승인 전이에요. 관리자가 승인하면 만들 수 있어요.'); return; }
-      if (!shared.has(file)) shared.set(file, guestLink(await b.uploadAndLink(file, 2026, LINK_DAYS * 86400)));
+      if (!shared.has(file)) {
+        const motion = await motionJob; // 영상이 다 만들어질 때까지 기다림
+        if (file !== resultFile) return;
+        $('#qrWhat').textContent = motion ? '사진과 영상을' : '사진을';
+        shared.set(file, guestLink(await b.uploadAndLink(bundle(file, motion), 2026, LINK_DAYS * 86400)));
+      }
       await drawQr(shared.get(file));
       if (file !== resultFile) return; // 만드는 사이 새로 찍기 시작함
       $('#qrBox').hidden = false;
@@ -311,7 +518,8 @@
   $('#shoot').addEventListener('click', startCount);
   $('#cancel').addEventListener('click', cancelCount);
   $('#next').addEventListener('click', acceptCut);
-  $('#retake').addEventListener('click', backToLive);
+  // 갤러리에서 여러 장 골랐다면 빼기를 눌러도 다음 사진으로 이어짐
+  $('#retake').addEventListener('click', async () => { if (!(await nextFromQueue())) backToLive(); });
   $('#camRetry').addEventListener('click', startCamera);
   $('#facing').addEventListener('change', startCamera);
   $('#again').addEventListener('click', () => { $('#againDlg').returnValue = ''; $('#againDlg').showModal(); });

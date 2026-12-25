@@ -99,7 +99,7 @@ body[data-state="review"] :is(.only-shoot, .only-count) { display: none; }
 /* 세로 화면: 카메라 위, 조작부 아래 */
 @media (orientation: portrait) {
   .booth { flex-direction: column; justify-content: flex-start; padding-top: 8px; }
-  .stage { width: calc(100vw - var(--edge) * 2); }
+  .stage { width: min(100vw - var(--edge) * 2, 47vh * 4 / 3); }
   .panel { width: 100%; max-width: 560px; }
 }
 /* 세로로 든 휴대폰: 한 화면에 촬영 버튼까지 들어오게 */
@@ -110,9 +110,8 @@ body[data-state="review"] :is(.only-shoot, .only-count) { display: none; }
   .seg { align-items: center; }
   .seg legend { float: left; width: 64px; margin: 0; }
   .seg span { min-height: 48px; }
-  #shoot { min-height: 72px; font-size: 26px; }
+  #shoot { min-height: 68px; font-size: 26px; }
 }
-@media (orientation: landscape), (min-width: 600px) { .acts .tip { display: none; } }
 
 /* 가로로 눕힌 휴대폰: 높이가 낮아서 조작부를 촘촘하게 */
 @media (orientation: landscape) and (max-height: 480px) {
@@ -128,51 +127,56 @@ body[data-state="review"] :is(.only-shoot, .only-count) { display: none; }
   .seg { align-items: center; }
   .seg legend { float: left; width: 58px; margin: 0; font-size: 14px; }
   .seg span { min-height: 44px; font-size: 17px; }
-  #shoot { min-height: 60px; font-size: 24px; }
+  #shoot { min-height: 54px; font-size: 22px; }
+  #album { min-height: 44px; }
   .btn-big { min-height: 52px; font-size: 19px; }
 }
 
+/* 갤러리에서 넣은 사진은 끌어서 위치를 맞춤 */
+.stage.is-drag { cursor: grab; touch-action: none; }
+.stage.is-drag:active { cursor: grabbing; }
+body[data-state="review"] .cam-msg { display: none; }
+.drag-tip { position: absolute; left: 50%; bottom: 12px; margin: 0; transform: translateX(-50%); padding: 6px 14px; background: rgba(11,11,11,.8); font-size: 15px; white-space: nowrap; pointer-events: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
 /* ---------- 완성 화면 ---------- */
 .result {
-  display: flex; align-items: center; justify-content: center; gap: clamp(28px, 7vw, 96px);
+  --strip-h: calc(100vh - var(--top-h) - 78px); --strip-h: calc(100dvh - var(--top-h) - 78px);
+  display: flex; align-items: center; justify-content: center; gap: clamp(24px, 5vw, 72px);
   min-height: calc(100vh - var(--top-h)); min-height: calc(100dvh - var(--top-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: 0 var(--edge) 20px;
 }
-.strip {
-  flex: none; display: block; height: calc(100vh - var(--top-h) - 20px); height: calc(100dvh - var(--top-h) - 20px); width: auto; border: 1px solid var(--line);
-  -webkit-touch-callout: default;
-}
-.share { width: min(400px, 100%); display: flex; flex-direction: column; gap: 12px; }
+.strips { flex: none; display: flex; justify-content: center; gap: clamp(12px, 2vw, 28px); }
+.fig { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.strip { display: block; height: var(--strip-h); width: auto; aspect-ratio: 1200 / 3828; border: 1px solid var(--line); -webkit-touch-callout: default; }
+.share { width: min(360px, 100%); display: flex; flex-direction: column; gap: 12px; }
+.share .btn-big { min-height: 58px; }
+.is-off { opacity: .5; pointer-events: none; }
 .qr { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-.qr canvas { display: block; width: min(100%, 44vh); height: auto; image-rendering: pixelated; }
-.qr p { margin: 0; }
-.share .tip { word-break: keep-all; margin-top: 4px; }
+.qr canvas { display: block; width: min(100%, 40vh); height: auto; image-rendering: pixelated; }
+.qr p { margin: 0; line-height: 1.35; }
+.share .tip { word-break: keep-all; font-size: 14px; }
 .lead { margin: 0 0 8px; font-size: 26px; line-height: 1.35; text-align: center; word-break: keep-all; }
-.guest { min-height: 100vh; min-height: 100dvh; padding-top: 20px; }
+.guest { --strip-h: calc(100vh - 40px); --strip-h: calc(100dvh - 40px); min-height: 100vh; min-height: 100dvh; padding-top: 20px; }
 
-@media (orientation: portrait) and (max-width: 700px) {
-  /* 왼쪽에 네 컷, 오른쪽에 버튼. QR과 안내 글은 가로 전체를 씀 */
-  .result {
-    display: grid; grid-template-columns: 36vw 1fr; grid-template-rows: repeat(5, auto) 1fr auto; align-content: start; align-items: start;
-    gap: 12px 16px; padding-top: 4px; padding-bottom: 28px;
-  }
-  .share { display: contents; }
-  .strip { grid-column: 1; grid-row: 2 / 7; width: 100%; height: auto; }
-  .share > * { grid-column: 2; }
-  .share > .qr, .share > .lead { grid-column: 1 / -1; grid-row: 1; }
-  #qrMake, #save { grid-row: 2; }
-  #kakao { grid-row: 3; }
-  #down { grid-row: 4; }
-  #again { grid-row: 5; }
-  .share > .tip { grid-column: 1 / -1; grid-row: 7; }
-  .share .btn-big { min-height: 58px; padding: 0 8px; font-size: 18px; }
-  .guest { padding-top: 24px; }
+@media (orientation: portrait) {
+  .result { --strip-h: 52vh; flex-direction: column; justify-content: flex-start; gap: 18px; padding-top: 4px; padding-bottom: 28px; }
+  .share { width: min(480px, 100%); }
   .qr canvas { width: min(100%, 340px); }
+  .guest { --strip-h: 54vh; padding-top: 24px; }
 }
+@media (orientation: portrait) and (max-width: 600px) { .result { --strip-h: 44vh; } .guest { --strip-h: 54vh; } }
 @media (orientation: landscape) and (max-height: 480px) {
-  .result { align-items: flex-start; }
-  .strip { position: sticky; top: 8px; height: calc(100dvh - 56px); }
+  .result { align-items: flex-start; --strip-h: calc(100dvh - var(--top-h) - 66px); }
+  .guest { --strip-h: calc(100dvh - 40px); }
+  .strips { position: sticky; top: 8px; }
   .qr canvas { width: min(100%, 78vh); }
 }
+
+/* ---------- 크게 보기 ---------- */
+.view { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 12px var(--edge); border: 0; background: var(--night); color: var(--snow); }
+.view[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.view canvas { flex: 0 1 auto; min-height: 0; max-width: 100%; max-height: calc(100% - 60px); }
+.view .btn { flex: none; min-width: 140px; }
 
 /* ---------- 대화상자 · 알림 ---------- */
 .dlg { width: min(420px, calc(100vw - 32px)); padding: 28px; border: 1px solid var(--line); background: var(--night-2); color: var(--snow); }

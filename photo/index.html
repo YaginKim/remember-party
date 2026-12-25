@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="../css/fonts.css">
-  <link rel="stylesheet" href="../css/booth.css?v=1">
+  <link rel="stylesheet" href="../css/booth.css?v=2">
 </head>
 <body data-state="shoot">
   <header class="top">
@@ -21,7 +21,8 @@
   <main class="booth" id="booth">
     <div class="stage" id="stage">
       <video id="video" playsinline muted autoplay></video>
-      <img class="shot" id="shot" alt="방금 찍은 사진" hidden>
+      <canvas class="shot" id="shot" width="1080" height="810" role="img" aria-label="확인할 사진" hidden></canvas>
+      <p class="drag-tip" id="dragTip" hidden>사진을 끌어서 위치를 맞추세요</p>
       <p class="count" id="count" aria-live="assertive"></p>
       <div class="flash" id="flash" aria-hidden="true"></div>
       <div class="cam-msg" id="camMsg" role="alert" hidden>
@@ -50,7 +51,8 @@
 
       <div class="only-shoot acts">
         <button class="btn btn-main btn-big" type="button" id="shoot" disabled>사진 찍기</button>
-        <p class="tip">휴대폰은 가로로 돌리면 더 넓게 찍혀요</p>
+        <button class="btn" type="button" id="album">갤러리에서 넣기</button>
+        <input id="albumFiles" type="file" accept="image/*" multiple hidden>
       </div>
       <div class="only-count acts">
         <button class="btn btn-big" type="button" id="cancel">취소</button>
@@ -64,19 +66,40 @@
 
   <!-- 완성 -->
   <main class="result" id="result" hidden>
-    <img class="strip" id="strip" alt="완성된 인생네컷. 사진 네 장 아래에 '2026 이멤버, 리멤버'라고 적혀 있다">
+    <div class="strips">
+      <div class="fig">
+        <img class="strip" id="strip" alt="완성된 인생네컷. 사진 네 장 아래에 '2026 이멤버, 리멤버'라고 적혀 있다">
+        <button class="btn" type="button" id="viewPhoto">사진 크게 보기</button>
+      </div>
+      <div class="fig" id="motionFig">
+        <canvas class="strip" id="motionLive" width="592" height="1888" role="img" aria-label="움직이는 인생네컷"></canvas>
+        <video class="strip" id="motion" playsinline muted autoplay loop aria-label="움직이는 인생네컷" hidden></video>
+        <button class="btn" type="button" id="viewMotion" disabled>영상 만드는 중…</button>
+      </div>
+    </div>
     <div class="share">
       <div class="qr" id="qrBox" hidden>
         <canvas id="qr" role="img" aria-label="사진을 받는 QR코드"></canvas>
-        <p>휴대폰 카메라로 비추면<br>사진을 받을 수 있어요</p>
+        <p>휴대폰 카메라로 비추면<br><span id="qrWhat">사진을</span> 받을 수 있어요</p>
       </div>
       <button class="btn btn-main btn-big" type="button" id="qrMake">QR코드 만들기</button>
+      <fieldset class="seg" id="pick">
+        <legend class="sr">보내거나 저장할 네컷</legend>
+        <label><input type="radio" name="pick" value="photo" checked><span>사진</span></label>
+        <label><input type="radio" name="pick" value="motion"><span>영상</span></label>
+      </fieldset>
       <button class="btn btn-big" type="button" id="kakao">카카오톡으로 공유하기</button>
       <a class="btn btn-big" id="down" download>다운로드</a>
       <p class="tip" id="shareTip">공유 창이 열리면 카카오톡을 고르세요.<br>QR코드를 만들면 파티 사이트의 2026 갤러리에도 올라가요.</p>
       <button class="text-btn" type="button" id="again">새로 찍기</button>
     </div>
   </main>
+
+  <!-- 하나만 크게 보기 -->
+  <dialog class="view" id="viewDlg">
+    <canvas id="viewCanvas" role="img"></canvas>
+    <button class="btn btn-main" type="button" id="viewClose">닫기</button>
+  </dialog>
 
   <!-- QR을 만들 때만 필요한 입장 -->
   <dialog class="dlg" id="loginDlg" aria-labelledby="loginTitle">
@@ -111,6 +134,7 @@
 
   <script src="../js/config.js?v=5"></script>
   <script src="../js/backend.js?v=6"></script>
-  <script src="../js/booth.js?v=1"></script>
+  <script src="../js/motion.js?v=1"></script>
+  <script src="../js/booth.js?v=2"></script>
 </body>
 </html>
