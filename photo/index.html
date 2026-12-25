@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>인생네컷 — 이멤버 리멤버</title>
+  <meta name="description" content="이멤버 리멤버 크리스마스 파티 인생네컷">
+  <meta name="theme-color" content="#0b0b0b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="stylesheet" href="../css/fonts.css">
+  <link rel="stylesheet" href="../css/booth.css?v=1">
+</head>
+<body data-state="shoot">
+  <header class="top">
+    <a href="../#index"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>이멤버 리멤버</a>
+    <h1>인생네컷</h1>
+  </header>
+
+  <!-- 촬영 -->
+  <main class="booth" id="booth">
+    <div class="stage" id="stage">
+      <video id="video" playsinline muted autoplay></video>
+      <img class="shot" id="shot" alt="방금 찍은 사진" hidden>
+      <p class="count" id="count" aria-live="assertive"></p>
+      <div class="flash" id="flash" aria-hidden="true"></div>
+      <div class="cam-msg" id="camMsg" role="alert" hidden>
+        <p id="camMsgText"></p>
+        <button class="btn btn-main" type="button" id="camRetry">카메라 켜기</button>
+        <a class="btn" id="camExternal" hidden>기본 브라우저로 열기</a>
+      </div>
+    </div>
+
+    <div class="panel">
+      <ol class="cuts" id="cuts" aria-label="찍은 사진"></ol>
+
+      <div class="only-shoot settings">
+        <fieldset class="seg" id="facing">
+          <legend>카메라</legend>
+          <label><input type="radio" name="facing" value="user" checked><span>전면</span></label>
+          <label><input type="radio" name="facing" value="environment"><span>후면</span></label>
+        </fieldset>
+        <fieldset class="seg" id="timer">
+          <legend>타이머</legend>
+          <label><input type="radio" name="timer" value="5" checked><span>5초</span></label>
+          <label><input type="radio" name="timer" value="7"><span>7초</span></label>
+          <label><input type="radio" name="timer" value="10"><span>10초</span></label>
+        </fieldset>
+      </div>
+
+      <div class="only-shoot acts">
+        <button class="btn btn-main btn-big" type="button" id="shoot" disabled>사진 찍기</button>
+        <p class="tip">휴대폰은 가로로 돌리면 더 넓게 찍혀요</p>
+      </div>
+      <div class="only-count acts">
+        <button class="btn btn-big" type="button" id="cancel">취소</button>
+      </div>
+      <div class="only-review acts">
+        <button class="btn btn-main btn-big" type="button" id="next">다음 컷</button>
+        <button class="btn btn-big" type="button" id="retake">다시 찍기</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 완성 -->
+  <main class="result" id="result" hidden>
+    <img class="strip" id="strip" alt="완성된 인생네컷. 사진 네 장 아래에 '2026 이멤버, 리멤버'라고 적혀 있다">
+    <div class="share">
+      <div class="qr" id="qrBox" hidden>
+        <canvas id="qr" role="img" aria-label="사진을 받는 QR코드"></canvas>
+        <p>휴대폰 카메라로 비추면<br>사진을 받을 수 있어요</p>
+      </div>
+      <button class="btn btn-main btn-big" type="button" id="qrMake">QR코드 만들기</button>
+      <button class="btn btn-big" type="button" id="kakao">카카오톡으로 공유하기</button>
+      <a class="btn btn-big" id="down" download>다운로드</a>
+      <p class="tip" id="shareTip">공유 창이 열리면 카카오톡을 고르세요.<br>QR코드를 만들면 파티 사이트의 2026 갤러리에도 올라가요.</p>
+      <button class="text-btn" type="button" id="again">새로 찍기</button>
+    </div>
+  </main>
+
+  <!-- QR을 만들 때만 필요한 입장 -->
+  <dialog class="dlg" id="loginDlg" aria-labelledby="loginTitle">
+    <form id="loginForm" novalidate>
+      <h2 id="loginTitle">입장하고 QR 만들기</h2>
+      <p>파티 사이트에서 승인된 이름과 비밀번호를 넣어 주세요. 이 기기에서는 한 번만 하면 돼요.</p>
+      <label for="loginName">이름</label>
+      <input id="loginName" maxlength="20" autocomplete="username" required>
+      <label for="loginPin">비밀번호</label>
+      <input id="loginPin" type="password" inputmode="numeric" autocomplete="current-password" required>
+      <p class="err" id="loginErr" role="alert"></p>
+      <div class="dlg-acts">
+        <button class="btn" type="button" id="loginCancel">취소</button>
+        <button class="btn btn-main" type="submit" id="loginOk">입장</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 새로 찍기 확인 -->
+  <dialog class="dlg" id="againDlg" aria-labelledby="againTitle">
+    <form method="dialog">
+      <h2 id="againTitle">새로 찍을까요?</h2>
+      <p>지금 사진은 이 화면에서 사라져요. 필요하면 먼저 저장하세요.</p>
+      <div class="dlg-acts">
+        <button class="btn" value="no">돌아가기</button>
+        <button class="btn btn-main" value="yes">새로 찍기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+  <script src="../js/config.js?v=5"></script>
+  <script src="../js/backend.js?v=6"></script>
+  <script src="../js/booth.js?v=1"></script>
+</body>
+</html>

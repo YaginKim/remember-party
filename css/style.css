@@ -259,6 +259,18 @@ body::after {
   .acc-trigger[aria-expanded="true"]:hover .acc-icon { background: var(--paper); color: var(--ink); }
 }
 
+/* 인생네컷 입구 */
+.booth-link {
+  display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); margin-top: clamp(28px, 5vh, 48px);
+  padding: clamp(16px, 2.6vh, 26px) clamp(18px, 3vw, 36px); background: var(--red); color: var(--snow); text-decoration: none;
+  transition: background-color 200ms ease, transform 160ms var(--ease-out);
+}
+.booth-link .acc-word { font-size: clamp(40px, 8vw, 84px); white-space: nowrap; }
+.booth-ko { font-size: clamp(17px, 2vw, 26px); }
+.booth-link svg { margin-left: auto; font-size: clamp(26px, 4vw, 44px); transition: transform 200ms var(--ease-out); }
+.booth-link:active { transform: scale(.985); }
+@media (hover: hover) and (pointer: fine) { .booth-link:hover { background: var(--ink); } .booth-link:hover svg { transform: translateX(6px); } }
+
 .acc-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 420ms var(--ease-out); }
 .acc-panel > .acc-inner { overflow: hidden; min-height: 0; }
 .acc-item.is-open .acc-panel { grid-template-rows: 1fr; }

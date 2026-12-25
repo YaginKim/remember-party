@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>2026 이멤버, 리멤버 — 인생네컷</title>
+  <meta name="theme-color" content="#0b0b0b">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="../css/fonts.css">
+  <link rel="stylesheet" href="../css/booth.css?v=1">
+</head>
+<body>
+  <!-- QR코드로 들어온 손님이 사진을 받는 화면 -->
+  <main class="result guest">
+    <img class="strip" id="strip" alt="인생네컷 사진" hidden>
+    <div class="share">
+      <p class="lead" id="msg" role="status">사진을 불러오는 중이에요</p>
+      <button class="btn btn-main btn-big" type="button" id="save" hidden>사진 저장하기</button>
+      <button class="btn btn-big" type="button" id="kakao" hidden>카카오톡으로 공유하기</button>
+      <p class="tip" id="tip" hidden>사진을 길게 눌러서 저장할 수도 있어요.</p>
+    </div>
+  </main>
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+  <script src="../js/config.js?v=5"></script>
+  <script src="../js/photo-view.js?v=1"></script>
+</body>
+</html>

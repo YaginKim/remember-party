@@ -107,6 +107,12 @@
         if (up.error) throw friendly(up.error);
         const ins = await sb.from('media').insert({ year, path, kind: file.type.startsWith('video/') ? 'video' : 'image', file_name: file.name.slice(0, 120) });
         if (ins.error) { await sb.storage.from('gallery').remove([path]); throw friendly(ins.error); }
+        return path;
+      },
+      // 갤러리에 올리고, 로그인 없이도 정해진 기간 동안 볼 수 있는 주소를 돌려줌 (인생네컷 QR)
+      async uploadAndLink(file, year, seconds) {
+        const path = await this.upload(file, year);
+        return must(await sb.storage.from('gallery').createSignedUrl(path, seconds)).signedUrl;
       },
       async deleteMedia(item) {
         must(await sb.storage.from('gallery').remove([item.path]));
@@ -210,6 +216,7 @@
         await idb.put(m.id, file);
         db.media.push(m); save();
       },
+      async uploadAndLink() { throw new Error('미리보기 모드에서는 QR코드를 만들 수 없어요.'); },
       async deleteMedia(item) {
         need(admin() || (current() && item.userId === current().id));
         await idb.del(item.id);
