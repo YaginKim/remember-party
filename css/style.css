@@ -269,6 +269,8 @@ body::after {
 .booth-ko { font-size: clamp(17px, 2vw, 26px); }
 .booth-link svg { margin-left: auto; font-size: clamp(26px, 4vw, 44px); transition: transform 200ms var(--ease-out); }
 .booth-link:active { transform: scale(.985); }
+.magic-link { margin-top: 12px; background: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .magic-link:hover { background: var(--red); } }
 @media (hover: hover) and (pointer: fine) { .booth-link:hover { background: var(--ink); } .booth-link:hover svg { transform: translateX(6px); } }
 
 .acc-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 420ms var(--ease-out); }

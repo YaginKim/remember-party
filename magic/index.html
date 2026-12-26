@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>크리스마스 이멤버 리멤버 마술쑈쑈쑈</title>
+  <meta name="theme-color" content="#2a0508">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="stylesheet" href="../css/fonts.css">
+  <link rel="stylesheet" href="../css/magic.css?v=1">
+</head>
+<body data-view="home">
+  <div class="theater" id="theater">
+    <!-- 무대: 커튼 뒤에 마술 제목 -->
+    <main class="stage" id="stage" aria-live="polite">
+      <h2 class="act" id="act"></h2>
+    </main>
+
+    <div class="curtain left" aria-hidden="true"></div>
+    <div class="curtain right" aria-hidden="true"></div>
+    <div class="valance" aria-hidden="true"></div>
+
+    <!-- 첫 화면: 닫힌 커튼 앞 -->
+    <section class="home" id="home">
+      <a class="party" href="../#index">이멤버 리멤버 사이트로</a>
+      <h1><span>크리스마스 이멤버 리멤버</span> <strong>마술쑈쑈쑈</strong></h1>
+      <div class="home-btns">
+        <button class="btn" type="button" id="adminOpen">관리자 입장하기</button>
+        <button class="btn btn-main" type="button" id="start">마술 시작하기</button>
+      </div>
+    </section>
+
+    <!-- 진행 버튼: 손을 대지 않으면 흐려짐 -->
+    <nav class="ctrl" id="ctrl" aria-label="마술쇼 진행">
+      <button type="button" id="quit">처음으로</button>
+      <button type="button" id="mute" aria-pressed="false">음악 멈추기</button>
+      <span id="pos"></span>
+      <button type="button" id="prev">이전</button>
+      <button type="button" id="next">다음</button>
+    </nav>
+  </div>
+
+  <!-- 관리자 화면 -->
+  <main class="admin" id="admin" hidden>
+    <header>
+      <h1>마술쑈쑈쑈 관리자</h1>
+      <button class="btn" type="button" id="adminClose">나가기</button>
+    </header>
+    <p class="note">바꾼 BGM은 <b>이 기기에만</b> 저장돼요. TV에 연결할 기기에서 바꿔 주세요.<br>이 화면도 TV에 그대로 나와요. 비법은 TV 연결 전이나 다른 휴대폰에서 펼쳐 보세요.</p>
+    <ol class="list" id="list"></ol>
+    <input type="file" id="file" accept="audio/*,.mp3,.m4a,.aac,.wav" hidden>
+  </main>
+
+  <dialog class="dlg" id="pinDlg" aria-labelledby="pinTitle">
+    <form id="pinForm" novalidate>
+      <h2 id="pinTitle">관리자 입장하기</h2>
+      <label for="pin">비밀번호</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" required>
+      <p class="err" id="pinErr" role="alert"></p>
+      <div class="dlg-btns">
+        <button class="btn" type="button" id="pinCancel">취소</button>
+        <button class="btn btn-main" type="submit" id="pinOk">입장하기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+  <audio id="bgm" loop preload="auto"></audio>
+
+  <script src="../js/magic.js?v=1"></script>
+</body>
+</html>
