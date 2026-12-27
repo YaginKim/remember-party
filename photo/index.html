@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="../css/fonts.css">
-  <link rel="stylesheet" href="../css/booth.css?v=2">
+  <link rel="stylesheet" href="../css/booth.css?v=3">
 </head>
 <body data-state="shoot">
   <header class="top">
@@ -68,7 +68,7 @@
   <main class="result" id="result" hidden>
     <div class="strips">
       <div class="fig">
-        <img class="strip" id="strip" alt="완성된 인생네컷. 사진 네 장 아래에 '2026 이멤버, 리멤버'라고 적혀 있다">
+        <img class="strip" id="strip" alt="완성된 인생네컷">
         <button class="btn" type="button" id="viewPhoto">사진 크게 보기</button>
       </div>
       <div class="fig" id="motionFig">
@@ -91,7 +91,10 @@
       <button class="btn btn-big" type="button" id="kakao">카카오톡으로 공유하기</button>
       <a class="btn btn-big" id="down" download>다운로드</a>
       <p class="tip" id="shareTip">공유 창이 열리면 카카오톡을 고르세요.<br>QR코드를 만들면 파티 사이트의 2026 갤러리에도 올라가요.</p>
-      <button class="text-btn" type="button" id="again">새로 찍기</button>
+      <div class="text-btns">
+        <button class="text-btn" type="button" id="captionOpen">글귀 바꾸기</button>
+        <button class="text-btn" type="button" id="again">새로 찍기</button>
+      </div>
     </div>
   </main>
 
@@ -118,6 +121,22 @@
     </form>
   </dialog>
 
+  <!-- 네컷 아래 글귀 -->
+  <dialog class="dlg" id="captionDlg" aria-labelledby="captionTitle">
+    <form id="captionForm" novalidate>
+      <h2 id="captionTitle">글귀 바꾸기</h2>
+      <p>네컷 아래에 들어갈 글을 써 주세요. 다음에 찍을 때도 이 글귀가 들어가요.</p>
+      <label for="captionText">글귀 (40자까지)</label>
+      <input id="captionText" maxlength="40" autocomplete="off" enterkeyhint="done">
+      <button class="text-btn" type="button" id="captionReset">처음 글귀로 되돌리기</button>
+      <p class="err" id="captionErr" role="alert"></p>
+      <div class="dlg-acts">
+        <button class="btn" type="button" id="captionCancel">취소</button>
+        <button class="btn btn-main" type="submit" id="captionOk">글귀 넣기</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- 새로 찍기 확인 -->
   <dialog class="dlg" id="againDlg" aria-labelledby="againTitle">
     <form method="dialog">
@@ -135,6 +154,6 @@
   <script src="../js/config.js?v=5"></script>
   <script src="../js/backend.js?v=6"></script>
   <script src="../js/motion.js?v=1"></script>
-  <script src="../js/booth.js?v=2"></script>
+  <script src="../js/booth.js?v=3"></script>
 </body>
 </html>

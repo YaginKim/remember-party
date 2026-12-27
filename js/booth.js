@@ -3,7 +3,8 @@
 (() => {
   'use strict';
   const $ = (s) => document.querySelector(s);
-  const CAPTION = '2026 이멤버, 리멤버';
+  const CAPTION = '2027 이멤버, 리멤버';     // 기본 글귀. 결과 화면의 '글귀 바꾸기'로 고칠 수 있음
+  const CAPTION_KEY = 'remember-booth-caption';
   const TOTAL = 4;
   const CUT = { w: 1080, h: 810 };              // 한 컷 4:3
   const SHEET = { w: 1200, pad: 60, gap: 36, foot: 420 };
@@ -23,6 +24,7 @@
   let countTimer = 0;
   let resultFile = null;
   let resultUrl = '';
+  let shown = null;       // 지금 결과 화면에 있는 네 컷 (글귀를 바꿔 다시 합칠 때 씀)
   let motionFile = null;  // 영상 네컷 파일
   let motionUrl = '';
   let motionJob = Promise.resolve(null);
@@ -241,9 +243,7 @@
     }
     try {
       const all = [...cuts, pending];
-      const { sheet, blob } = await compose(all.map((c) => c.canvas));
-      showResult(blob);
-      startMotion(sheet, all);
+      await build(all);
       cuts.length = 0;
       pending = null;
     } catch { toast('사진을 합치지 못했어요. 다시 눌러 주세요.'); }
@@ -251,6 +251,47 @@
   }
 
   /* ---------- 네 컷 합성 ---------- */
+  // 직접 쓴 글귀는 이 기기에 기억해서 다음 네컷에도 씀
+  let ownCaption = '';
+  try { ownCaption = localStorage.getItem(CAPTION_KEY) || ''; } catch { /* 저장을 막아 둔 브라우저 */ }
+  const caption = () => ownCaption || CAPTION;
+  function setCaption(text) {
+    ownCaption = text === CAPTION ? '' : text;
+    try { if (ownCaption) localStorage.setItem(CAPTION_KEY, ownCaption); else localStorage.removeItem(CAPTION_KEY); } catch { /* 이번에만 씀 */ }
+  }
+
+  // 글귀를 사진 폭에 맞춤. 길어서 너무 작아지면 두 줄로 나눔
+  async function drawCaption(g, text, cx, cy, width) {
+    const font = (px) => `${px}px "KR Local", sans-serif`;
+    await document.fonts.load(font(100), text).catch(() => {});
+    const sizeFor = (lines) => { g.font = font(100); return 100 * width / Math.max(...lines.map((l) => g.measureText(l).width)); };
+    let lines = [text], px = Math.min(170, sizeFor(lines));
+    if (px < 62) {
+      const letters = [...text], mid = letters.length / 2;
+      const gaps = letters.map((ch, i) => (ch === ' ' ? i : -1)).filter((i) => i > 0);
+      const near = gaps.sort((p, q) => Math.abs(p - mid) - Math.abs(q - mid))[0];
+      const cut = near && Math.abs(near - mid) < mid * .6 ? near : Math.ceil(mid);
+      lines = [letters.slice(0, cut).join('').trim(), letters.slice(cut).join('').trim()];
+      px = Math.min(64, sizeFor(lines));
+    }
+    g.font = font(px);
+    g.textAlign = 'center';
+    g.textBaseline = 'alphabetic';
+    g.fillStyle = '#f3f2ee';
+    lines.forEach((line, i) => {
+      const m = g.measureText(line), y = cy + (i - (lines.length - 1) / 2) * px * 1.2;
+      g.fillText(line, cx, y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+    });
+  }
+
+  async function build(all) {
+    const { sheet, blob } = await compose(all.map((c) => c.canvas));
+    clearMotion();
+    showResult(blob);
+    startMotion(sheet, all);
+    shown = all;
+  }
+
   const cutRect = (i) => ({ x: SHEET.pad, y: SHEET.pad + i * (CUT.h + SHEET.gap), w: CUT.w, h: CUT.h });
   async function compose(list) {
     const { w, pad, gap, foot } = SHEET;
@@ -276,16 +317,7 @@
 
     list.forEach((cut, i) => g.drawImage(cut, cutRect(i).x, cutRect(i).y));
 
-    const font = (px) => `${px}px "KR Local", sans-serif`;
-    await document.fonts.load(font(100), CAPTION).catch(() => {});
-    g.font = font(100);
-    const px = Math.min(170, 100 * (w - pad * 2) / g.measureText(CAPTION).width);
-    g.font = font(px);
-    g.textAlign = 'center';
-    g.textBaseline = 'alphabetic';
-    const m = g.measureText(CAPTION);
-    g.fillStyle = '#f3f2ee';
-    g.fillText(CAPTION, w / 2, photosEnd + foot / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+    await drawCaption(g, caption(), w / 2, photosEnd + foot / 2, w - pad * 2);
 
     const blob = await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('blob'))), 'image/jpeg', .92));
     return { sheet: c, blob };
@@ -299,6 +331,7 @@
     if (resultUrl) URL.revokeObjectURL(resultUrl);
     resultUrl = URL.createObjectURL(blob);
     $('#strip').src = resultUrl;
+    $('#strip').alt = `완성된 인생네컷. 사진 네 장 아래에 '${caption()}'라고 적혀 있다`;
     $('#qrBox').hidden = true;
     $('#qrMake').hidden = false;
     $('#booth').hidden = true;
@@ -407,11 +440,40 @@
     cuts.length = 0;
     queue = [];
     clearMotion();
+    shown = null;
     resultFile = null;
     $('#result').hidden = true;
     $('#booth').hidden = false;
     backToLive();
   }
+
+  /* ---------- 글귀 바꾸기 ---------- */
+  $('#captionOpen').addEventListener('click', () => {
+    $('#captionText').value = caption();
+    $('#captionText').placeholder = CAPTION;
+    $('#captionErr').textContent = '';
+    $('#captionDlg').showModal();
+    $('#captionText').select();
+  });
+  $('#captionCancel').addEventListener('click', () => $('#captionDlg').close());
+  $('#captionReset').addEventListener('click', () => { $('#captionText').value = CAPTION; });
+  $('#captionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = $('#captionText').value.replace(/\s+/g, ' ').trim() || CAPTION;
+    if (text === caption()) { $('#captionDlg').close(); return; }
+    const before = caption(), ok = $('#captionOk');
+    ok.disabled = true;
+    try {
+      setCaption(text);
+      await build(shown);
+      $('#captionDlg').close();
+      toast('글귀를 바꿨어요');
+    } catch {
+      setCaption(before);
+      $('#captionErr').textContent = '글귀를 바꾸지 못했어요. 다시 눌러 주세요.';
+    }
+    ok.disabled = false;
+  });
 
   /* ---------- 저장 · 공유 ---------- */
   $('#down').addEventListener('click', () => {

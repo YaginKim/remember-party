@@ -43,6 +43,7 @@ svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1
 .btn-big { width: 100%; min-height: 64px; font-size: 22px; }
 #shoot { min-height: 84px; font-size: 30px; background: var(--red); border-color: var(--red); color: var(--snow); }
 .text-btn { min-height: 48px; border: 0; background: none; color: var(--mute); text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+.text-btns { display: flex; justify-content: center; gap: 28px; }
 .tip { margin: 0; font-size: 15px; color: var(--mute); text-align: center; }
 
 /* ---------- 촬영 화면 ---------- */

@@ -65,7 +65,7 @@
       await split(await res.blob());
       $('#strip').src = url;
       $('#strip').hidden = false;
-      $('#msg').textContent = '2026 이멤버, 리멤버';
+      $('#msg').textContent = '인생네컷이 도착했어요';
       $('#save').hidden = false;
       if (motion) {
         $('#motion').src = URL.createObjectURL(motion);
