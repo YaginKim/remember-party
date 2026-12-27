@@ -8,6 +8,7 @@
   const TOTAL = 4;
   const CUT = { w: 1080, h: 810 };              // 한 컷 4:3
   const SHEET = { w: 1200, pad: 60, gap: 36, foot: 420 };
+  const GALLERY_YEAR = 2027;                    // QR을 만들면 올라가는 갤러리
   const LINK_DAYS = 30;                         // QR 링크가 열리는 기간
   const QR_LIB = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm';
 
@@ -530,6 +531,18 @@
     return new File([photo, motion, tail.buffer], photo.name, { type: photo.type });
   }
 
+  // 데이터베이스가 새 연도를 아직 안 받으면 지난 갤러리에 올려서 QR은 계속 되게 함
+  async function upload(b, file) {
+    const send = (year) => b.uploadAndLink(file, year, LINK_DAYS * 86400);
+    try { return await send(GALLERY_YEAR); }
+    catch (e) {
+      if (e.code !== 'year') throw e;
+      const link = await send(GALLERY_YEAR - 1);
+      toast(`${GALLERY_YEAR} 갤러리 설정 전이라 ${GALLERY_YEAR - 1} 갤러리에 올렸어요`);
+      return link;
+    }
+  }
+
   const shared = new WeakMap(); // 같은 사진을 두 번 올리지 않도록 링크를 기억
   async function makeQr() {
     const btn = $('#qrMake');
@@ -545,7 +558,7 @@
         const motion = await motionJob; // 영상이 다 만들어질 때까지 기다림
         if (file !== resultFile) return;
         $('#qrWhat').textContent = motion ? '사진과 영상을' : '사진을';
-        shared.set(file, guestLink(await b.uploadAndLink(bundle(file, motion), 2026, LINK_DAYS * 86400)));
+        shared.set(file, guestLink(await upload(b, bundle(file, motion))));
       }
       await drawQr(shared.get(file));
       if (file !== resultFile) return; // 만드는 사이 새로 찍기 시작함

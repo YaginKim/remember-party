@@ -7,7 +7,7 @@
 (() => {
   'use strict';
 
-  const YEARS = [2025, 2026];
+  const YEARS = [2025, 2026, 2027];
   const MAX_BYTES = 50 * 1024 * 1024; // Supabase 무료 요금제의 파일 하나당 한도
 
   const cleanName = (s) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 20);
@@ -23,6 +23,7 @@
   function friendly(err) {
     const m = String((err && (err.message || err.error_description)) || err || '');
     if (/invalid login credentials/i.test(m)) return new Error('이름이나 비밀번호가 맞지 않아요.');
+    if (/media_year_check/i.test(m)) return Object.assign(new Error('이 연도의 갤러리 설정이 아직 끝나지 않았어요. 관리자에게 알려 주세요.'), { code: 'year' }); // supabase/add-years.sql 을 실행하면 됨
     if (/already registered|already exists|duplicate|unique/i.test(m)) return new Error('이미 있는 이름이에요. "입장하기"로 들어와 주세요.');
     if (/database error saving new user/i.test(m)) return new Error('이미 있는 이름이거나 저장에 실패했어요. 다른 이름으로 해 보세요.');
     if (/email not confirmed/i.test(m)) return new Error('Supabase 설정에서 "Confirm email"을 꺼야 해요. 관리자에게 알려 주세요.');

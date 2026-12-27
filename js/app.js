@@ -720,7 +720,7 @@
      ========================================================= */
   const gal = $('#gal');
   const galCache = {};
-  let galYear = 2026;
+  let galYear = 2027;
   const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>';
 
   function selectYear(year, focus) {
@@ -772,7 +772,7 @@
     if (state === 'loading') return note('불러오는 중…');
     if (state === 'error') return note(`불러오지 못했어요. ${msg}`);
     const list = galCache[galYear] || [];
-    if (!list.length) return note(`아직 ${galYear}년 사진이 없어요. 아래에서 첫 장면을 올려 주세요.`);
+    if (!list.length) return note(`아직 ${galYear}년 사진이 없어요. 아래에서 첫 장면을 올려 주세요.${galYear > window.RP.YEARS[0] ? ` 지난 사진은 위에서 ${galYear - 1}년을 누르면 볼 수 있어요.` : ''}`);
     list.forEach((m) => {
       const li = document.createElement('li');
       const b = document.createElement('button');

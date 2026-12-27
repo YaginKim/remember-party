@@ -204,9 +204,10 @@
                 <p class="lead" data-edit="whyTitle"></p>
                 <div class="tabs" role="tablist" aria-label="연도">
                   <button class="tab" role="tab" id="tab-2025" data-year="2025" aria-selected="false" aria-controls="galPanel" tabindex="-1">2025</button>
-                  <button class="tab" role="tab" id="tab-2026" data-year="2026" aria-selected="true" aria-controls="galPanel">2026</button>
+                  <button class="tab" role="tab" id="tab-2026" data-year="2026" aria-selected="false" aria-controls="galPanel" tabindex="-1">2026</button>
+                  <button class="tab" role="tab" id="tab-2027" data-year="2027" aria-selected="true" aria-controls="galPanel">2027</button>
                 </div>
-                <div class="gal-panel" id="galPanel" role="tabpanel" aria-labelledby="tab-2026">
+                <div class="gal-panel" id="galPanel" role="tabpanel" aria-labelledby="tab-2027">
                   <p class="gal-lock" id="galLock">사진과 영상은 입장한 사람만 볼 수 있어요. <a class="link" href="#top" id="galLogin">첫 화면에서 입장하기</a></p>
                   <ul class="gal" id="gal"></ul>
                 </div>
@@ -215,7 +216,8 @@
                     <label for="upYear">올릴 연도</label>
                     <select id="upYear">
                       <option value="2025">2025</option>
-                      <option value="2026" selected>2026</option>
+                      <option value="2026">2026</option>
+                      <option value="2027" selected>2027</option>
                     </select>
                   </div>
                   <label class="up-pick" for="upFiles">
@@ -340,7 +342,7 @@
 
   <!-- 고친 뒤에는 ?v= 숫자를 올려서 방문자 브라우저가 새 파일을 받게 합니다 -->
   <script src="js/config.js?v=7"></script>
-  <script src="js/backend.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
+  <script src="js/backend.js?v=8"></script>
+  <script src="js/app.js?v=8"></script>
 </body>
 </html>

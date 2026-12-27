@@ -109,7 +109,7 @@ create table if not exists public.media (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
   name text not null default '',
-  year int not null check (year in (2025, 2026)),
+  year int not null check (year between 2025 and 2100),
   path text not null unique,
   kind text not null check (kind in ('image', 'video')),
   file_name text not null default '',
