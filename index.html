@@ -10,7 +10,7 @@
   <meta property="og:description" content="REMEMBER PARTY, DOUBLE FOR YOU — 12.26 SAT 17:00">
   <meta property="og:image" content="images/hero.jpg">
   <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/style.css?v=9">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -249,18 +249,29 @@
               </div>
             </div>
           </li>
-        </ol>
 
-        <a class="booth-link" href="photo/">
-          <span class="acc-word">4 CUTS</span>
-          <span class="booth-ko">인생네컷 찍기</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-        <a class="booth-link magic-link" href="magic/">
-          <span class="acc-word">MAGIC</span>
-          <span class="booth-ko">마술쑈쑈쑈</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
+          <!-- SPECIAL LINKS (색을 뒤집은 줄) -->
+          <li class="acc-item is-inverse" data-key="links">
+            <h3>
+              <button class="acc-trigger" aria-expanded="false" aria-controls="p-links" id="t-links">
+                <span class="acc-word">*SPECIAL LINKS</span>
+                <span class="acc-ko">바로가기</span>
+                <span class="acc-meta">3 LINKS</span>
+                <span class="acc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span>
+              </button>
+            </h3>
+            <div class="acc-panel" id="p-links" role="region" aria-labelledby="t-links">
+              <div class="acc-inner">
+                <ul class="sp">
+                  <li><a class="sp-link" href="photo/"><span class="sp-word">4 CUTS</span><span class="sp-ko">인생네컷 찍기</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
+                  <li><a class="sp-link" href="magic/"><span class="sp-word">MAGIC</span><span class="sp-ko">마술쑈쑈쑈</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></li>
+                  <li><a class="sp-link" href="https://yaginkim.github.io/class-index/" target="_blank" rel="noopener"><span class="sp-word">CLASS</span><span class="sp-ko">야근 헤드쿼터<span class="sr"> (새 창)</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
+                </ul>
+                <a class="back" href="#index"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>색인으로</a>
+              </div>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
 

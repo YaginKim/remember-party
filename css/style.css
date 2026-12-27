@@ -259,19 +259,6 @@ body::after {
   .acc-trigger[aria-expanded="true"]:hover .acc-icon { background: var(--paper); color: var(--ink); }
 }
 
-/* 인생네컷 입구 */
-.booth-link {
-  display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); margin-top: clamp(28px, 5vh, 48px);
-  padding: clamp(16px, 2.6vh, 26px) clamp(18px, 3vw, 36px); background: var(--red); color: var(--snow); text-decoration: none;
-  transition: background-color 200ms ease, transform 160ms var(--ease-out);
-}
-.booth-link .acc-word { font-size: clamp(40px, 8vw, 84px); white-space: nowrap; }
-.booth-ko { font-size: clamp(17px, 2vw, 26px); }
-.booth-link svg { margin-left: auto; font-size: clamp(26px, 4vw, 44px); transition: transform 200ms var(--ease-out); }
-.booth-link:active { transform: scale(.985); }
-.magic-link { margin-top: 12px; background: var(--ink); }
-@media (hover: hover) and (pointer: fine) { .magic-link:hover { background: var(--red); } }
-@media (hover: hover) and (pointer: fine) { .booth-link:hover { background: var(--ink); } .booth-link:hover svg { transform: translateX(6px); } }
 
 .acc-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 420ms var(--ease-out); }
 .acc-panel > .acc-inner { overflow: hidden; min-height: 0; }
@@ -283,6 +270,37 @@ body::after {
 
 .lead { font-size: clamp(22px, 2.6vw, 34px); line-height: 1.35; margin: 0 0 20px; max-width: 32ch; letter-spacing: -0.01em; }
 .body { font-size: 18px; color: var(--ink-2); margin: 0 0 24px; max-width: 60ch; }
+
+/* SPECIAL LINKS: 위 줄들과 색을 반대로 (검은 바탕, 밝은 글씨) */
+.is-inverse { position: relative; isolation: isolate; color: var(--paper); }
+.is-inverse::before { content: ""; position: absolute; inset: 0 calc(var(--edge) * -1); z-index: -1; background: var(--ink); }
+.is-inverse .acc-trigger::before { background: var(--paper); }
+.is-inverse .acc-ko, .is-inverse .acc-meta { color: var(--paper-2); }
+.is-inverse .acc-trigger[aria-expanded="true"] .acc-word { color: #ff6b6b; }
+.is-inverse .acc-trigger[aria-expanded="true"] .acc-icon { background: var(--paper); color: var(--ink); }
+.is-inverse :focus-visible { outline-color: #ff6b6b; }
+.is-inverse .back { color: var(--paper-2); }
+.is-inverse .acc-inner { visibility: hidden; transition: visibility 0s 420ms; }
+.is-inverse.is-open .acc-inner { visibility: visible; transition-delay: 0s; }
+.sp { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid rgba(215, 215, 213, .35); }
+.sp li { border-top: 1px solid rgba(215, 215, 213, .35); }
+.sp-link {
+  display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); padding: clamp(12px, 2vh, 20px) 0; min-height: 64px;
+  color: inherit; text-decoration: none; transition: background-color 200ms ease, color 200ms ease;
+}
+.sp-word { font-family: var(--f-en); font-size: clamp(34px, 5.6vw, 64px); line-height: 1; white-space: nowrap; min-width: 3.9em; }
+.sp-ko { font-size: clamp(16px, 1.9vw, 24px); }
+.sp-link svg { margin-left: auto; font-size: clamp(24px, 3vw, 36px); transition: transform 200ms var(--ease-out); }
+.sp-link:active svg { transform: scale(.9); }
+@media (hover: hover) and (pointer: fine) {
+  .is-inverse .acc-trigger:hover .acc-word { color: var(--ink); }
+  .is-inverse .acc-trigger:hover .acc-ko, .is-inverse .acc-trigger:hover .acc-meta { color: var(--ink-2); }
+  .is-inverse .acc-trigger:hover .acc-icon { color: var(--ink); }
+  .is-inverse .acc-trigger[aria-expanded="true"]:hover .acc-icon { background: var(--ink); color: var(--paper); }
+  .is-inverse .back:hover { color: var(--snow); }
+  .sp-link:hover { color: #ff6b6b; }
+  .sp-link:hover svg { transform: translateX(6px); }
+}
 
 /* WHO */
 .who { list-style: none; margin: 0 0 24px; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 0; }
@@ -593,6 +611,9 @@ body::after {
   .acc-ko { grid-column: 2; grid-row: 1; align-self: end; padding: 0; }
   .acc-meta { grid-column: 2; grid-row: 2; align-self: start; font-size: 15px; }
   .acc-icon { grid-column: 3; grid-row: 1 / span 2; }
+  .is-inverse .acc-word { grid-column: 1 / 3; grid-row: 1; font-size: clamp(38px, 11.4vw, 72px); }
+  .is-inverse .acc-ko { grid-column: 1 / 3; grid-row: 2; margin-top: 6px; }
+  .is-inverse .acc-meta { display: none; }
   .map { aspect-ratio: 4 / 3; }
   .note-form { grid-template-columns: 1fr; }
   .note-form .btn { width: 100%; margin-top: 0; }
